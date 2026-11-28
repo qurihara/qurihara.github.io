@@ -246,6 +246,18 @@ body {
   margin: 12px 0;
 }
 
+/* デバイスを回す動画（2026年11月期の案内で使う）。2本ずつ横に並べ、画面が狭いときは折り返す */
+.content video {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: inline-block;
+  vertical-align: top;
+  margin: 6px 8px 6px 0;
+  border-radius: 6px;
+  background: #f3f4f2;
+}
+
 /* YouTube などの埋め込みを16:9で保つ */
 .embed-wrap {
   position: relative;
@@ -452,7 +464,7 @@ body {
   ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
   li { margin: 0 0 2pt; break-inside: avoid; page-break-inside: avoid; }
   .blk { margin: 0 0 8pt; break-inside: auto; }
-  img, iframe, .embed-wrap { display: none; }
+  img, iframe, video, .embed-wrap { display: none; }
 }
 
 /* 写真を横に並べて見せる。画面が狭いときは自動的に縦に折り返す。
