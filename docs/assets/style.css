@@ -258,6 +258,11 @@ body {
   background: #f3f4f2;
 }
 
+/* 説明の文字が入った動画（title が「スペーサーのはめ方」）は、文字が読めるように大きく出す */
+.content video[title="スペーサーのはめ方"] {
+  max-width: 520px;
+}
+
 /* YouTube などの埋め込みを16:9で保つ */
 .embed-wrap {
   position: relative;
