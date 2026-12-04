@@ -24,11 +24,11 @@
 </head>
 <body>
 <h1>Kikiwake 音の聞こえ方の確認</h1>
-<div class="version">バージョン v1.0.1（2026-12-04）</div>
+<div class="version">バージョン v1.1（2026-12-04）</div>
 
-<p>Kikiwake の測定で「ピッ」という音が聞こえない原因を調べるためのページです。
-いくつかの音を順に鳴らしますので、それぞれ何回聞こえたかを選んでください。所要時間は5分ほどです。</p>
-<p class="note">このページは、回答や環境の情報をどこにも送信しません。最後に表示される文字列を、メールに貼り付けてお送りください。</p>
+<p>Kikiwake の測定で「ピッ」という音が聞こえない原因を調べ、対処の方法をご案内するページです。
+いくつかの音を順に鳴らしますので、それぞれ何回聞こえたかを選んでください。回答に応じて、考えられる原因と対処の方法が、ページの下の「診断の結果」に表示されます。所要時間は5分ほどです。</p>
+<p class="note">このページは、回答や環境の情報をどこにも送信しません。</p>
 
 <section id="sec-start">
   <h2>はじめに</h2>
@@ -97,10 +97,27 @@
   </div>
 </section>
 
+<section id="sec-diagnosis">
+  <h2>診断の結果</h2>
+  <div id="diagnosis"><p>テスト1に回答すると、ここに結果が表示されます。</p></div>
+</section>
+
+<section id="sec-keepalive">
+  <h2>測定のあいだ、小さな雑音を流し続ける</h2>
+  <p>テスト2と同じ、ほとんど聞こえないほど小さな雑音を、止めるまで流し続けます。
+  診断の結果でこの方法をご案内した場合にお使いください。</p>
+  <ol>
+    <li>下の「雑音を流し始める」を押します。</li>
+    <li>このタブは閉じずに、別のタブで Kikiwake の測定のページ（ https://kikiwake.web.app/experiment ）を開き、測定を行います。</li>
+    <li>測定が終わったら、このタブに戻って「雑音を止める」を押します。</li>
+  </ol>
+  <p><button id="btn-keepalive">雑音を流し始める</button></p>
+  <div class="status" id="status-keepalive"></div>
+</section>
+
 <section id="sec-result">
-  <h2>結果</h2>
-  <p>下の文字列をコピーして、メールに貼り付けてお送りください。
-  別の機器（たとえば Bluetooth イヤホン）でも試していただける場合は、ページを読み込み直して、もう一度最初から行ってください。</p>
+  <h2>解決しなかった場合</h2>
+  <p>ご案内した対処で解決しなかった場合は、下の文字列をコピーして、メールに貼り付けてお送りください。</p>
   <p><button id="btn-copy">文字列をコピーする</button> <span id="copy-msg" class="note"></span></p>
   <textarea id="result" readonly></textarea>
 </section>
@@ -109,7 +126,7 @@
 
 <script>
 "use strict";
-const VERSION = "v1.0.1";
+const VERSION = "v1.1";
 
 // ---- 音を作る関数（AudioContext と OfflineAudioContext のどちらでも動く） ----
 
@@ -235,8 +252,11 @@ function count(name) {
 
 function updateResult() {
   const t5 = [...document.querySelectorAll('input[name="t5"]:checked')].map(e => e.value);
+  const dg = diagnose();
+  document.getElementById("diagnosis").innerHTML = dg.html;
   const lines = [
     `Kikiwake 音の聞こえ方の確認 ${VERSION}`,
+    `診断: ${dg.code}`,
     `機器: ${val("device")}`,
     `テスト1（短いピッ、静かな時間のあと）: ${count("t1")}`,
     `テスト2（短いピッ、小さな雑音あり）: ${count("t2")}`,
@@ -248,6 +268,93 @@ function updateResult() {
   ];
   document.getElementById("result").value = lines.join("\n");
 }
+
+// ---- 診断：回答から原因と対処を表示する ----
+const ENHANCE_STEPS = `<ol>
+<li>画面左下の「スタート」から「設定」を開き、「システム」、「サウンド」の順に選びます。</li>
+<li>「出力」の一覧から、いま使っているイヤホンやスピーカーを選びます。</li>
+<li>「オーディオの機能強化」を「オフ」にします。</li>
+<li>Realtek Audio Console、Dolby、Waves MaxxAudio などの音響のアプリが入っている場合は、そのアプリの効果もオフにします。</li>
+</ol>`;
+const KEEPALIVE_ADVICE = `<p><b>対処の方法：</b>このページの「測定のあいだ、小さな雑音を流し続ける」の手順で、雑音を流しながら測定を行ってください。雑音はほとんど聞こえないほど小さいので、測定に影響しません。</p>`;
+const ENHANCE_ADVICE = `<p><b>対処の方法：</b>次の手順で音響効果を切ってから、テスト1をもう一度試してください。テスト1で3回とも聞こえるようになれば、測定を行えます。</p>${ENHANCE_STEPS}`;
+
+function num(name) {
+  const v = val(name);
+  return v === "未回答" ? null : Number(v);
+}
+
+function diagnose() {
+  const t1 = num("t1"), t2 = num("t2"), t3 = num("t3");
+  const t5 = [...document.querySelectorAll('input[name="t5"]:checked')].map(e => e.value);
+  let code = "", html = "";
+  if (t1 === null) {
+    return { code: "未判定", html: "<p>テスト1に回答すると、ここに結果が表示されます。</p>" };
+  }
+  if (t1 === 3) {
+    code = "OK";
+    html = `<p>テスト1の「ピッ」が3回とも聞こえました。このPCと機器では、Kikiwake の「ピッ」は鳴っています。</p>
+<p>測定のページでも聞こえるか、もう一度お試しください。それでも測定のページで聞こえない場合は、念のため「測定のあいだ、小さな雑音を流し続ける」の手順もお試しください。</p>`;
+  } else if (t2 === null) {
+    code = "途中";
+    html = "<p>テスト1で聞こえなかった「ピッ」がありました。テスト2に進んでください。</p>";
+  } else if (t2 === 3) {
+    code = "A（出力の省電力）";
+    html = `<p><b>考えられる原因：</b>PCの音声の出力が、音の鳴らない時間のあいだ省電力のために止まり、音が来てから元に戻るまでの間に、短い「ピッ」が失われています。テスト2では小さな雑音を流し続けたため出力が止まらず、「ピッ」が聞こえたと考えられます。</p>${KEEPALIVE_ADVICE}`;
+  } else if (t3 === null) {
+    code = "途中";
+    html = "<p>テスト2でも聞こえなかった「ピッ」がありました。テスト3に進んでください。</p>";
+  } else if (t2 > 0) {
+    code = "A+B（出力の省電力と音響効果）";
+    html = `<p><b>考えられる原因：</b>PCの音声の出力の省電力と、Windows やサウンドの機器の音響効果の処理が、両方とも関係している可能性があります。</p>
+<p>まず、次の手順で音響効果を切り、テスト1をもう一度試してください。</p>${ENHANCE_STEPS}
+<p>それでもテスト1で聞こえない場合は、「測定のあいだ、小さな雑音を流し続ける」の手順で、雑音を流しながら測定を行ってください。</p>`;
+  } else if (t3 === 3) {
+    code = "B（短い音の抑制）";
+    html = `<p><b>考えられる原因：</b>長い「ピー」は聞こえ、短い「ピッ」だけが聞こえません。Windows やサウンドの機器の音響効果の処理が、短い音を抑えている可能性があります。</p>${ENHANCE_ADVICE}`;
+  } else {
+    code = "C（音響効果または機器）";
+    html = `<p><b>考えられる原因：</b>静かな時間のあとの音が、長さにかかわらず聞こえにくくなっています。Windows やサウンドの機器の音響効果の処理が関係している可能性があります。</p>${ENHANCE_ADVICE}`;
+  }
+  if (t5.length) {
+    if (t5.includes("none")) {
+      html += "<p>テスト5では、どの音も聞こえませんでした。音量と、イヤホンやスピーカーの接続を確かめてください。</p>";
+      code += " / テスト5：すべて聞こえない";
+    } else if (!t5.includes("1000Hz")) {
+      html += "<p>テスト5では、中くらいの音だけが聞こえませんでした。お使いのイヤホンやスピーカーが、この高さの音を出せていない可能性があります。別のイヤホンやスピーカーでお試しください。</p>";
+      code += " / テスト5：1000Hz が聞こえない";
+    }
+  }
+  if (code !== "途中") html += "<p class=\"note\">ご案内した対処で解決しない場合は、ページの下の「解決しなかった場合」の文字列をお送りください。</p>";
+  return { code, html };
+}
+
+// ---- 測定のあいだ流し続ける雑音 ----
+let keepAliveSrc = null;
+document.getElementById("btn-keepalive").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-keepalive");
+  const st = document.getElementById("status-keepalive");
+  if (keepAliveSrc) {
+    try { keepAliveSrc.stop(); } catch (e) {}
+    keepAliveSrc = null;
+    btn.textContent = "雑音を流し始める";
+    st.textContent = "雑音を止めました。";
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!ctx) ctx = new AC({ latencyHint: "interactive" });
+  if (ctx.state === "suspended") await ctx.resume();
+  const len = Math.floor(ctx.sampleRate * 2);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.001; // テスト2と同じ大きさ
+  keepAliveSrc = ctx.createBufferSource();
+  keepAliveSrc.buffer = buf; keepAliveSrc.loop = true;
+  keepAliveSrc.connect(ctx.destination);
+  keepAliveSrc.start();
+  btn.textContent = "雑音を止める";
+  st.textContent = "雑音を流しています。このタブを閉じずに、別のタブで測定を行ってください。";
+});
 
 document.getElementById("btn-copy").addEventListener("click", async () => {
   updateResult();
