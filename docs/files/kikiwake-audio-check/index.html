@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kikiwake 音の聞こえ方の確認</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+         max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #222; background: #fafafa; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+  .version { color: #888; font-size: 0.85rem; }
+  section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px 18px; margin: 18px 0; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  button { font-size: 1rem; padding: 8px 18px; border-radius: 6px; border: 1px solid #888; background: #f0f0f0; cursor: pointer; }
+  button.primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .answers label { display: inline-block; margin: 4px 14px 4px 0; }
+  .status { color: #1f6feb; font-weight: bold; min-height: 1.5em; }
+  .locked { opacity: 0.45; pointer-events: none; }
+  textarea { width: 100%; height: 170px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+  .note { color: #555; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<h1>Kikiwake 音の聞こえ方の確認</h1>
+<div class="version">バージョン v1.0.1（2026-12-04）</div>
+
+<p>Kikiwake の測定で「ピッ」という音が聞こえない原因を調べるためのページです。
+いくつかの音を順に鳴らしますので、それぞれ何回聞こえたかを選んでください。所要時間は5分ほどです。</p>
+<p class="note">このページは、回答や環境の情報をどこにも送信しません。最後に表示される文字列を、メールに貼り付けてお送りください。</p>
+
+<section id="sec-start">
+  <h2>はじめに</h2>
+  <p>測定のときと同じ機器（有線イヤホンやスピーカー）をつなぎ、音量を、普段の会話の声が聞こえる程度にしてください。
+  ほかのタブやアプリで音を鳴らしていないことも確かめてください。</p>
+  <p>使っている機器を選んでください。</p>
+  <div class="answers">
+    <label><input type="radio" name="device" value="有線イヤホン"> 有線イヤホン</label>
+    <label><input type="radio" name="device" value="PC内蔵のスピーカー"> PC内蔵のスピーカー</label>
+    <label><input type="radio" name="device" value="外付けのスピーカー"> 外付けのスピーカー</label>
+    <label><input type="radio" name="device" value="Bluetoothイヤホン"> Bluetooth イヤホン</label>
+  </div>
+  <p><button id="btn-start" class="primary">開始する</button></p>
+  <div class="status" id="status-start"></div>
+</section>
+
+<div id="tests" class="locked">
+
+<section data-test="1">
+  <h2>テスト1</h2>
+  <p>しばらく静かな時間をはさんで、「ピッ」という短い音を3回鳴らします。Kikiwake の測定と同じ音です。</p>
+  <p><button class="play">音を鳴らす</button></p>
+  <div class="status"></div>
+  <p>何回聞こえましたか。</p>
+  <div class="answers count"></div>
+</section>
+
+<section data-test="2">
+  <h2>テスト2</h2>
+  <p>テスト1と同じ「ピッ」を3回鳴らします。今回は、ほとんど聞こえないほど小さな「サー」という雑音を、後ろで流し続けます（雑音は聞こえなくてかまいません）。</p>
+  <p><button class="play">音を鳴らす</button></p>
+  <div class="status"></div>
+  <p>「ピッ」は何回聞こえましたか。</p>
+  <div class="answers count"></div>
+</section>
+
+<section data-test="3">
+  <h2>テスト3</h2>
+  <p>しばらく静かな時間をはさんで、少し長めの「ピー」という音を3回鳴らします。</p>
+  <p><button class="play">音を鳴らす</button></p>
+  <div class="status"></div>
+  <p>何回聞こえましたか。</p>
+  <div class="answers count"></div>
+</section>
+
+<section data-test="4">
+  <h2>テスト4</h2>
+  <p>しばらく静かな時間のあと、「ピッ」という短い音を、間をあけずに3回続けて鳴らします。</p>
+  <p><button class="play">音を鳴らす</button></p>
+  <div class="status"></div>
+  <p>何回聞こえましたか。</p>
+  <div class="answers count"></div>
+</section>
+
+<section data-test="5">
+  <h2>テスト5</h2>
+  <p>低い音、中くらいの音、高い音を、1秒ずつ順に鳴らします。</p>
+  <p><button class="play">音を鳴らす</button></p>
+  <div class="status"></div>
+  <p>聞こえた音をすべて選んでください。</p>
+  <div class="answers">
+    <label><input type="checkbox" name="t5" value="500Hz"> 低い音（1つ目）</label>
+    <label><input type="checkbox" name="t5" value="1000Hz"> 中くらいの音（2つ目）</label>
+    <label><input type="checkbox" name="t5" value="2000Hz"> 高い音（3つ目）</label>
+    <label><input type="checkbox" name="t5" value="none"> どれも聞こえない</label>
+  </div>
+</section>
+
+<section id="sec-result">
+  <h2>結果</h2>
+  <p>下の文字列をコピーして、メールに貼り付けてお送りください。
+  別の機器（たとえば Bluetooth イヤホン）でも試していただける場合は、ページを読み込み直して、もう一度最初から行ってください。</p>
+  <p><button id="btn-copy">文字列をコピーする</button> <span id="copy-msg" class="note"></span></p>
+  <textarea id="result" readonly></textarea>
+</section>
+
+</div>
+
+<script>
+"use strict";
+const VERSION = "v1.0.1";
+
+// ---- 音を作る関数（AudioContext と OfflineAudioContext のどちらでも動く） ----
+
+// Kikiwake の script_v6.js の nextMotorTrial() と同じ「ピッ」：1000 Hz、振幅 1.0 から 50 ms で 0.001 まで指数減衰
+function scheduleShortBeep(ctx, t) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = 1000;
+  osc.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(1.0, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  osc.start(t); osc.stop(t + 0.05);
+}
+
+// 長めの「ピー」：1000 Hz、5 ms で立ち上がり、200 ms まで一定、5 ms で消える
+function scheduleLongBeep(ctx, t) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = 1000;
+  osc.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(1.0, t + 0.005);
+  g.gain.setValueAtTime(1.0, t + 0.195);
+  g.gain.linearRampToValueAtTime(0, t + 0.2);
+  osc.start(t); osc.stop(t + 0.21);
+}
+
+// 1 秒の正弦波（テスト5）：振幅 0.3、20 ms で立ち上がりと立ち下がり
+function scheduleTone(ctx, t, freq) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  osc.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.3, t + 0.02);
+  g.gain.setValueAtTime(0.3, t + 0.98);
+  g.gain.linearRampToValueAtTime(0, t + 1.0);
+  osc.start(t); osc.stop(t + 1.01);
+}
+
+// ほとんど聞こえない白色雑音：振幅 ±0.001（RMS で約 −65 dBFS）。出力の機器が無音で止まらないようにするためのもの
+function scheduleNoise(ctx, t, dur) {
+  const len = Math.floor(ctx.sampleRate * 2);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.001;
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  src.connect(ctx.destination);
+  src.start(t); src.stop(t + dur);
+}
+
+// 各テストの音の予定。t0 はボタンを押した時刻。戻り値はテストの音がすべて終わるまでの秒数
+const SILENCE = 2.2; // Kikiwake の待ち時間（1.8〜2.6 秒）の中ほど
+const TESTS = {
+  1: (ctx, t0) => { let t = t0; for (let i = 0; i < 3; i++) { t += SILENCE; scheduleShortBeep(ctx, t); t += 0.05; } return t - t0 + 0.5; },
+  2: (ctx, t0) => {
+    let t = t0; for (let i = 0; i < 3; i++) { t += SILENCE; scheduleShortBeep(ctx, t); t += 0.05; }
+    scheduleNoise(ctx, t0 + 0.3, t - t0 + 0.2); return t - t0 + 0.5;
+  },
+  3: (ctx, t0) => { let t = t0; for (let i = 0; i < 3; i++) { t += SILENCE; scheduleLongBeep(ctx, t); t += 0.2; } return t - t0 + 0.5; },
+  4: (ctx, t0) => { let t = t0 + SILENCE; for (let i = 0; i < 3; i++) { scheduleShortBeep(ctx, t); t += 0.05 + 0.45; } return t - t0 + 0.5; },
+  5: (ctx, t0) => { let t = t0 + SILENCE; for (const f of [500, 1000, 2000]) { scheduleTone(ctx, t, f); t += 1.0 + 0.7; } return t - t0 + 0.3; },
+};
+
+// ---- 画面の処理 ----
+let ctx = null;
+let playing = false;
+
+for (const sec of document.querySelectorAll("section[data-test]")) {
+  const n = sec.dataset.test;
+  const box = sec.querySelector(".answers.count");
+  if (box) {
+    for (const v of ["0", "1", "2", "3"]) {
+      const lab = document.createElement("label");
+      lab.innerHTML = `<input type="radio" name="t${n}" value="${v}"> ${v}回`;
+      box.appendChild(lab);
+    }
+  }
+  sec.querySelector("button.play").addEventListener("click", () => runTest(n, sec));
+}
+document.addEventListener("change", updateResult);
+
+document.getElementById("btn-start").addEventListener("click", async () => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!ctx) ctx = new AC({ latencyHint: "interactive" }); // Kikiwake と同じ設定
+  if (ctx.state === "suspended") await ctx.resume();
+  document.getElementById("status-start").textContent =
+    ctx.state === "running" ? "準備ができました。テスト1から順に進めてください。" : "音の準備に失敗しました（状態：" + ctx.state + "）。";
+  document.getElementById("tests").classList.remove("locked");
+  updateResult();
+});
+
+async function runTest(n, sec) {
+  if (playing || !ctx) return;
+  if (ctx.state === "suspended") await ctx.resume();
+  playing = true;
+  const buttons = document.querySelectorAll("button.play");
+  buttons.forEach(b => b.disabled = true);
+  const status = sec.querySelector(".status");
+  status.textContent = "再生中です。静かな時間も含まれますので、終わるまでお待ちください。";
+  const dur = TESTS[n](ctx, ctx.currentTime + 0.05);
+  setTimeout(() => {
+    status.textContent = "再生が終わりました。下で回答を選んでください（もう一度鳴らすこともできます）。";
+    buttons.forEach(b => b.disabled = false);
+    playing = false;
+    updateResult();
+  }, dur * 1000 + 200);
+}
+
+function val(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "未回答";
+}
+
+function count(name) {
+  const v = val(name);
+  return v === "未回答" ? v : `${v}/3`;
+}
+
+function updateResult() {
+  const t5 = [...document.querySelectorAll('input[name="t5"]:checked')].map(e => e.value);
+  const lines = [
+    `Kikiwake 音の聞こえ方の確認 ${VERSION}`,
+    `機器: ${val("device")}`,
+    `テスト1（短いピッ、静かな時間のあと）: ${count("t1")}`,
+    `テスト2（短いピッ、小さな雑音あり）: ${count("t2")}`,
+    `テスト3（長いピー、静かな時間のあと）: ${count("t3")}`,
+    `テスト4（短いピッを続けて3回）: ${count("t4")}`,
+    `テスト5（500/1000/2000 Hz）: ${t5.length ? t5.join(", ") : "未回答"}`,
+    ctx ? `音声: sampleRate=${ctx.sampleRate}, baseLatency=${ctx.baseLatency ?? "不明"}, outputLatency=${ctx.outputLatency ?? "不明"}, state=${ctx.state}` : "音声: 未開始",
+    `ブラウザ: ${navigator.userAgent}`,
+  ];
+  document.getElementById("result").value = lines.join("\n");
+}
+
+document.getElementById("btn-copy").addEventListener("click", async () => {
+  updateResult();
+  const ta = document.getElementById("result");
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.select(); document.execCommand("copy"); }
+  document.getElementById("copy-msg").textContent = "コピーしました。";
+});
+
+updateResult();
+</script>
+</body>
+</html>
