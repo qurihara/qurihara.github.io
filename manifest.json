@@ -567,5 +567,12 @@
   "text_len": 7037,
   "images": 12,
   "noindex": true
+ },
+ {
+  "path": "/home/kurihara-award",
+  "title": "Kazutaka Kurihara - 栗原賞",
+  "fragment": "home__kurihara-award.fragment.html",
+  "text_len": 1968,
+  "images": 7
  }
 ]
